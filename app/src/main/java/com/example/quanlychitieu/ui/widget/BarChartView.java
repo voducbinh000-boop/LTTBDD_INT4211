@@ -63,4 +63,4 @@ public class BarChartView extends View {
             canvas.drawText(String.valueOf(i + 1), cx, getHeight() - 6 * d, label);
         }
     }
-}
+}       
