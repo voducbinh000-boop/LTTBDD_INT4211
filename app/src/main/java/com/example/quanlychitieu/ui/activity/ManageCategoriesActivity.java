@@ -164,7 +164,7 @@ public class ManageCategoriesActivity extends AppCompatActivity {
                         Utils.toast(this, "Đã xóa danh mục");
                         load();
                     } else {
-                        Utils.toast(this, "Không thể xóa: Danh mục này đang có giao dịch phát sinh!");
+                        Utils.toast(this, "Không thể xóa danh mục mặc định hoặc danh mục đang được sử dụng!");
                     }
                 })
                 .setNegativeButton("Hủy", null)

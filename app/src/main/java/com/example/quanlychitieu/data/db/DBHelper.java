@@ -41,12 +41,13 @@ public class DBHelper extends SQLiteOpenHelper {
         super(c, DB_NAME, null, DB_VERSION);
     }
 
-    @Override
-    public void onOpen(SQLiteDatabase db) {
-        super.onOpen(db);
+    /** Đẩy toàn bộ dữ liệu từ WAL vào file .db chính trước khi sao lưu/khôi phục */
+    public synchronized void checkpointAndClose() {
         try {
-            db.execSQL("ALTER TABLE users ADD COLUMN avatar TEXT");
+            SQLiteDatabase db = getWritableDatabase();
+            db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).close();
         } catch (Exception ignored) {}
+        close();
     }
 
     @Override
@@ -326,19 +327,31 @@ public class DBHelper extends SQLiteOpenHelper {
         return rows > 0;
     }
 
-    /** Không cho xóa danh mục đang có giao dịch phát sinh */
+    /** Không cho xóa danh mục mặc định hoặc danh mục đang được sử dụng */
     public boolean deleteCategory(long id, long userId) {
+        if (isCategoryUsed(id, "transactions")
+                || isCategoryUsed(id, "budgets")
+                || isCategoryUsed(id, "recurring_transactions")) {
+            return false;
+        }
+
+        // Chỉ cho phép xóa danh mục do chính user tạo (không xóa danh mục mặc định user_id=0)
+        String where = userId > 0 ? "id=? AND user_id=?" : "id=?";
+        String[] args = userId > 0
+                ? new String[]{String.valueOf(id), String.valueOf(userId)}
+                : new String[]{String.valueOf(id)};
+        int n = getWritableDatabase().delete("categories", where, args);
+        return n > 0;
+    }
+
+    private boolean isCategoryUsed(long categoryId, String table) {
         Cursor c = getReadableDatabase().rawQuery(
-                "SELECT COUNT(*) FROM transactions WHERE category_id=?",
-                new String[]{String.valueOf(id)});
+                "SELECT COUNT(*) FROM " + table + " WHERE category_id=?",
+                new String[]{String.valueOf(categoryId)});
         c.moveToFirst();
         int used = c.getInt(0);
         c.close();
-        if (used > 0) return false;
-
-        // Chỉ cho phép xóa nếu là danh mục do chính user tạo, hoặc nếu là admin
-        int n = getWritableDatabase().delete("categories", "id=?", new String[]{String.valueOf(id)});
-        return n > 0;
+        return used > 0;
     }
 
     public boolean deleteCategory(long id) {
@@ -754,9 +767,10 @@ public class DBHelper extends SQLiteOpenHelper {
         int generatedCount = 0;
 
         for (RecurringTransaction r : list) {
-            if (!r.isActive) continue;
-            // Nếu ngày đến hạn nhỏ hơn hoặc bằng hôm nay -> tiến hành tạo giao dịch
-            if (r.nextDate != null && r.nextDate.compareTo(today) <= 0) {
+            if (!r.isActive || r.nextDate == null || r.nextDate.isEmpty()) continue;
+
+            int safety = 0;
+            while (r.nextDate.compareTo(today) <= 0 && safety++ < 366) {
                 Transaction t = new Transaction();
                 t.type = r.type;
                 t.categoryId = r.categoryId;
@@ -767,8 +781,9 @@ public class DBHelper extends SQLiteOpenHelper {
                 insertTransaction(userId, t);
                 generatedCount++;
 
-                // Tính toán ngày của kỳ kế tiếp
+                // Tính toán ngày của kỳ kế tiếp và tránh vòng lặp vô hạn nếu ngày không đổi
                 String next = RecurringTransaction.computeNextDate(r.nextDate, r.frequency);
+                if (next.equals(r.nextDate)) break;
                 r.nextDate = next;
                 updateRecurringTransaction(r);
             }

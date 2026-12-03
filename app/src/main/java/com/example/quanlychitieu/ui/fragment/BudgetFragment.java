@@ -180,6 +180,7 @@ public class BudgetFragment extends Fragment {
 
         EditText edt = new EditText(requireContext());
         edt.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edt, 12);
         edt.setHint("Nhập số tiền ngân sách tháng");
         edt.setText(current > 0 ? String.valueOf(current) : "");
 
@@ -247,6 +248,7 @@ public class BudgetFragment extends Fragment {
 
         EditText edt = new EditText(requireContext());
         edt.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edt, 12);
         edt.setHint("Ví dụ: 3000000");
         if (editing != null) edt.setText(String.valueOf(editing.amount));
         root.addView(edt);

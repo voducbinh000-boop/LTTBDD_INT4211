@@ -247,7 +247,7 @@ public class ProfileFragment extends Fragment {
                 Utils.toast(requireContext(), backup ? "Chưa có dữ liệu để sao lưu" : "Chưa có tệp sao lưu");
                 return;
             }
-            DBHelper.get(requireContext()).close();
+            DBHelper.get(requireContext()).checkpointAndClose();
             try (InputStream in = new FileInputStream(src); OutputStream out = new FileOutputStream(dst)) {
                 byte[] buf = new byte[4096];
                 int n;

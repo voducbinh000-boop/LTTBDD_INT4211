@@ -4,7 +4,9 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.text.InputFilter;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -87,6 +89,10 @@ public class Utils {
         } catch (Exception e) {
             return s;
         }
+    }
+
+    public static void limitLength(EditText edt, int maxLength) {
+        edt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(maxLength)});
     }
 
     public static void toast(Context c, String msg) {

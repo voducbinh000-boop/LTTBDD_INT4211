@@ -101,6 +101,7 @@ public class RecurringTransactionsActivity extends AppCompatActivity {
 
         EditText edtAmount = new EditText(this);
         edtAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edtAmount, 12);
         edtAmount.setHint("Số tiền (VNĐ)");
         if (editing != null) edtAmount.setText(String.valueOf(editing.amount));
         layout.addView(edtAmount);

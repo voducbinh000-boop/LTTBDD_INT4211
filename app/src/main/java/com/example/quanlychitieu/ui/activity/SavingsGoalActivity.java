@@ -76,12 +76,14 @@ public class SavingsGoalActivity extends AppCompatActivity {
 
         EditText edtTarget = new EditText(this);
         edtTarget.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edtTarget, 12);
         edtTarget.setHint("Số tiền cần có (VNĐ)");
         if (editing != null) edtTarget.setText(String.valueOf(editing.targetAmount));
         layout.addView(edtTarget);
 
         EditText edtCurrent = new EditText(this);
         edtCurrent.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edtCurrent, 12);
         edtCurrent.setHint("Số tiền đã có ban đầu (VNĐ)");
         if (editing != null) {
             edtCurrent.setText(String.valueOf(editing.currentAmount));
@@ -144,6 +146,7 @@ public class SavingsGoalActivity extends AppCompatActivity {
     private void showAddMoneyDialog(SavingsGoal g) {
         EditText edt = new EditText(this);
         edt.setInputType(InputType.TYPE_CLASS_NUMBER);
+        Utils.limitLength(edt, 12);
         edt.setHint("Nhập số tiền nạp thêm (VNĐ)");
 
         LinearLayout box = new LinearLayout(this);
